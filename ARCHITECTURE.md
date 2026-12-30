@@ -12,6 +12,7 @@ src/
     GlobalStyles.ts      # Documento, foco y movimiento
   components/Button/     # Contratos, comportamiento, estilos y tests del primer componente
   components/InputField/ # Campo nativo, contratos, estilos y pruebas
+  components/Badge/      # Etiqueta visual no interactiva
   theme/
     types/               # Contratos explícitos y readonly
     defaults/            # Definición neutral completa
@@ -130,6 +131,12 @@ Antes de cerrar cambios: typecheck, lint, tests, formato, build de librería, bu
 
 Button es el primer componente y aplica estos contratos: tokens semánticos, composición, API accesible y stories de estados/modos. Los siguientes componentes deben partir de esta referencia adaptándola a sus necesidades. Evaluar Radix o Lucide sólo cuando un componente concreto lo necesite. No introducir aún políticas de despliegue, pipelines de publicación ni lógica de aplicaciones.
 
+## Etiquetas visuales: Badge
+
+`Badge` separa contratos, composición, estilos y pruebas, y se documenta en `.storybook/Badge.stories.tsx`. Su raíz es un `span` con ref-as-prop de React 19; conserva atributos nativos, pero no agrega roles ARIA, foco, cursor, live regions ni interacción. `color` expresa la intención (`neutral`, acciones primarias/secundarias o feedback) y `variant` el énfasis (`soft`, `solid`, `outline`), sin estados de negocio. Los slots de icono y dot son decorativos e inertes; startIcon sustituye visualmente al dot para no duplicar señales.
+
+No se añadió una sección de component tokens: radius.full, borderWidth, spacing y roles tipográficos ya cubren su composición. La variante solid necesita un color de contenido contrastable sobre la superficie `main`; por eso `FeedbackTokens` incorpora `onMain`, definido en cada modo y validado a AA junto con los pares existentes. Los themes personalizados que alteren `main` deben actualizar también `onMain` y verificar su contraste.
+
 ## Referencia de implementación: Button
 
 `src/components/Button/` separa Button.types.ts (contratos), Button.tsx (composición y comportamiento), Button.styles.ts (estilos y mapas visuales), Button.test.tsx (comportamiento observable) e index.ts (exports explícitos). `src/components/index.ts` y `src/index.ts` exponen únicamente Button y ButtonProps/ButtonVariant/ButtonSize. Las stories se mantienen en `.storybook/Button.stories.tsx` por la convención de documentación de este repositorio. Esta organización no impone que componentes más complejos tengan exactamente los mismos archivos.
@@ -165,6 +172,16 @@ Outline usa surface y filled usa surfaceMuted; ambos conservan un borde percepti
 Validación y anuncios pertenecen a la aplicación. Los mensajes no son regiones live automáticas para evitar anunciar cada edición o duplicar una descripción. Tras validar, el host puede enfocar el primer campo, mostrar un resumen o usar una región live según su flujo. El formulario ficticio de Storybook ejemplifica esto con restricciones HTML leídas al enviar, errores explícitos y un resumen de estado, sin servicios ni autenticación.
 
 No se extrae aún FormField, Label ni una primitiva pública: con un único campo no hay evidencia suficiente para fijar una abstracción compartida. PasswordField/Textarea/Select podrán reutilizar en el futuro decisiones de asociación, mensajes, tamaños y precedencia; primero se deberá confirmar qué responsabilidades son realmente comunes. Las pruebas incluyen comportamiento nativo, valores, FormData, registro externo, ARIA, tokens, SSR e hidratación; las comprobaciones de layout/contraste corresponden al navegador.
+
+## Contenedores compuestos: Card
+
+`Card` es un contenedor de presentación compuesto, no una abstracción de interacción. Su raíz permanece como `div`: no añade role, tabIndex, cursor, foco ni comportamiento de teclado. Las acciones pertenecen a controles nativos colocados por el consumidor.
+
+`Card.Header`, `Card.Title`, `Card.Description`, `Card.Content` y `Card.Footer` son opcionales, tienen contratos nativos y se exportan también de forma individual. Se adjuntan a `Card` con `Object.assign` solamente para ofrecer una API de composición; no usan Context porque no comparten estado. El título es `h3` de forma predeterminada y restringe `as` a `h2`–`h6` y `span`, manteniendo explícita la jerarquía semántica sin convertir el componente en una API polimórfica general.
+
+La raíz controla el padding y el espacio entre secciones, para que Header, Content y Footer no acumulen padding general. `padding="none"` permite una composición sin espaciado exterior. Footer usa flex con wrap, gap de tokens y una alineación lógica (`start`, `center`, `end` o `between`) para conservar contenido de cualquier tipo en contenedores estrechos. `fullWidth` ocupa el ancho disponible; el modo intrínseco no impone un ancho o altura fija ni recorta desbordamientos.
+
+No se añadieron component tokens ni se modificaron Foundations: outline usa surface y border, filled usa surfaceMuted y elevated usa surfaceElevated con shadow md. Radio, ancho de borde, spacing, tipografía y texto secundario proceden de los tokens resueltos del theme activo, en ambos modos. Las stories de Card documentan las variantes, padding, composición, acciones, formulario, estadísticas, contenido multimedia, anidamiento, grid, ancho, contenido extenso y accesibilidad.
 
 ## Resultado de validación de Foundations
 
